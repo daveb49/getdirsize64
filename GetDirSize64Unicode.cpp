@@ -1,7 +1,8 @@
 // GetDirSize64Unicode.cpp
 // NSIS 64bit plugin GetDirSize64,GetDirTreeSize64 Get directory size from DIR command output
 //                   GetMBDirSize64,GetMBDirTreeSize64 to return MB (divides by 1048576 = 2^20, rounding)
-// DaveB: 20251104
+//                   GetMBDiskFreeSpace: Get free disk space for the drive containing the specified folder, in MB (divides by 1048576 = 2^20, round down)
+// DaveB: 20260209
 //
 /*
 * USAGE:
@@ -16,6 +17,10 @@
 *  Also returns MB (divides by 1048576 = 2^20, rounding)...
 *		getdirsize64::GetMBDirSize64
 *		getdirsize64::GetMBDirTreeSize64
+*  and
+* 	    push full-path-to-any-folder-on-drive
+* 	    getdirsize64::GetMBDiskFreeSpace
+*       pop to get disk free space for the drive containing the specified folder, in MB (divides by 1048576 = 2^20, round down)
 * 
 * Trims leading/trailing spaces from the path.
 * Ensures paths with trailing backslashes or spaces work fine (quote them in the DIR command).
@@ -253,3 +258,44 @@ extern "C" __declspec(dllexport) void __stdcall GetMBDirTreeSize64(HWND hwndPare
     EXDLL_INIT();
     _GetDirSize(hwndParent, stacktop, true /*tree*/, true /*in MB*/);
 }
+
+// entry point GetMBDiskFreeSpace: Get free disk space for the drive containing the specified folder, in MB (divides by 1048576 = 2^20)
+extern "C" __declspec(dllexport) void __stdcall GetMBDiskFreeSpace(HWND hwndParent, int string_size, TCHAR* variables, stack_t** stacktop, extra_parameters* extra) {
+    EXDLL_INIT();
+
+#ifdef MYDEBUGMESSAGES
+    MessageBox(NULL, L"Entered plugin", L"GetMBDiskFreeSpace", MB_OK);
+#endif
+
+    TCHAR path[MAX_PATH] = { 0 };
+    popstringn(path, MAX_PATH); // folder path
+
+    // Trim leading/trailing whitespace
+    std::wstring wpath(path);
+    const wchar_t* ws = L" \t\r\n";
+    wpath.erase(0, wpath.find_first_not_of(ws));
+    wpath.erase(wpath.find_last_not_of(ws) + 1);
+
+#ifdef MYDEBUGMESSAGES
+    MessageBox(NULL, wpath.c_str(), L"DIR Path", MB_OK);
+#endif
+
+    ULARGE_INTEGER freeBytes{};
+
+    if (!GetDiskFreeSpaceExW(wpath.c_str(), &freeBytes, nullptr, nullptr)) {
+        pushstring(TEXT("0"));
+        return;
+    }
+
+    ULONGLONG freeMB = freeBytes.QuadPart / (1024ULL * 1024ULL);
+
+    std::wstring result = std::to_wstring(freeMB);
+
+#ifdef MYDEBUGMESSAGES
+    MessageBox(NULL, result.c_str(), L"Free space in MB", MB_OK);
+#endif
+
+    pushstring(result.c_str());
+}
+
+
