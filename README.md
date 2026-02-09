@@ -1,18 +1,22 @@
 # GetDirSize64 NSIS plugin
 
+GetDirSize64 NSIS Plugin: https://github.com/daveb49/getdirsize64  
+
+This plugin provides a 64-bit directory folder or treesize for checking space on disk during installs.  
+This is a partial replacement for the 32-bit plugin [Locate](https://nsis.sourceforge.io/Locate), which has no 64-bit version and also uses a slower method internally.
+
 Use with NSIS 64-bit project: https://github.com/negrutiu/nsis  
 or use the DateFix fork: https://github.com/daveb49/nsis64
 
+Stats for negrutiu/nsis:  
 [![License: zlib/libpng](https://img.shields.io/badge/License-zlib%2Flibpng-blue.svg)](http://nsis.sourceforge.net/License)
 [![Latest Release](https://img.shields.io/badge/dynamic/json.svg?label=Latest%20Release&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fnegrutiu%2Fnsis%2Freleases%2Flatest&query=%24.name&colorB=orange)](../../releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/negrutiu/nsis/total.svg?label=Downloads&colorB=orange)](../../releases/latest)
 [![Static Badge](https://img.shields.io/badge/GitHub%20Marketplace-negrutiu%2Fnsis--install-blue?style=flat-square&logo=github)
 ](https://github.com/marketplace/actions/install-nsis-compiler)
 
-This plugin provides a 64-bit directory folder or treesize for checking space on disk during installs.  
-This is a partial replacement for the 32-bit plugin [Locate](https://nsis.sourceforge.io/Locate), which has no 64-bit version and also uses a slower method internally.
 
-### Features:
+### GetDirSize64 Features:
 - Plugin provides these entry points:
   * `getdirsize64::GetDirSize64` - Get size of folder in bytes using Windows DIR cmd internally
   * `getdirsize64::GetDirTreeSize64` - Get size of whole subtree including and under specified folder using DIR /s
